@@ -14,8 +14,10 @@
       --accent:#00d4ff;
       --accent-h:190;
       --glow:rgba(0,212,255,.25);
-      --good:#38f0b6;
+      --input-bg:#1e2433;
+      --input-border:#2a3347;
       --bad:#ff5a6a;
+      --good:#38f0b6;
       --warn:#ffd166;
       --radius:14px;
       --max:860px;
@@ -44,19 +46,16 @@
     .top a.back:hover{border-color:var(--accent);color:var(--accent)}
     h1{font-size:1.55rem;margin:0;letter-spacing:-.3px;flex:1 1 260px}
     .level{font-size:.75rem;border:1px solid var(--accent);color:var(--accent);padding:4px 10px;border-radius:999px}
-    .theme{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
-    .theme-presets{display:flex;gap:4px}
-    .preset{
-      width:18px;height:18px;border-radius:50%;
-      background:hsl(var(--p) 100% 50%);
-      border:2px solid transparent;
-      cursor:pointer;
-      transition:transform .1s, border-color .1s;
+
+    input[type=text], select{
+      background:var(--input-bg);color:var(--text);border:1px solid var(--input-border);
+      border-radius:8px;padding:7px 10px;font-size:.95rem;min-width:140px;
+      box-shadow:0 0 8px var(--glow);
+      transition:box-shadow .15s;
     }
-    .preset:hover{transform:scale(1.2)}
-    .preset.active{border-color:#fff;box-shadow:0 0 6px hsla(var(--p),100%,50%,.5)}
-    .theme label{font-size:.75rem;color:var(--muted)}
-    .theme input[type=range]{width:80px;accent-color:var(--accent)}
+    input[type=text]:focus, select:focus{
+      outline:none;box-shadow:0 0 14px var(--glow);
+    }
 
     .tabs{display:flex;gap:8px;margin:18px 0 20px;border-bottom:1px solid #202637;padding-bottom:0}
     .tab{
@@ -159,20 +158,7 @@
     <div class="top">
       <a class="back" href="index.html">← All lessons</a>
       <h1>{{TITLE}}</h1>
-      <span class="level">B1</span>
-      <div class="theme">
-        <div class="theme-presets">
-          <button class="preset" data-hue="190" data-label="Cyan" style="--p:190"></button>
-          <button class="preset" data-hue="35" data-label="Amber" style="--p:35"></button>
-          <button class="preset" data-hue="340" data-label="Rose" style="--p:340"></button>
-          <button class="preset" data-hue="120" data-label="Lime" style="--p:120"></button>
-          <button class="preset" data-hue="270" data-label="Violet" style="--p:270"></button>
-        </div>
-        <label>Hue</label>
-        <input id="hue" type="range" min="0" max="360" value="190" />
-        <label>Glow</label>
-        <input id="glow" type="range" min="0" max="100" value="25" />
-      </div>
+      <span class="level">{{LEVEL}}</span>
     </div>
 
     <div class="progress" aria-label="Progress">
@@ -285,40 +271,25 @@
 
   <script>
     (function(){
+      // Apply theme from index page
       const root=document.documentElement;
-      const hue=localStorage.getItem('b1-hue')||'190';
-      const glow=localStorage.getItem('b1-glow')||'25';
-      const hueIn=document.getElementById('hue');
-      const glowIn=document.getElementById('glow');
-      function apply(){
-        const h=hueIn.value, g=glowIn.value/100;
-        root.style.setProperty('--accent-h',h);
-        root.style.setProperty('--accent','hsl('+h+' 100% 50%)');
-        root.style.setProperty('--glow','hsla('+h+',100%,50%,'+g+')');
-        localStorage.setItem('b1-hue',h);
-        localStorage.setItem('b1-glow',glowIn.value);
-      }
-      hueIn.value=hue; glowIn.value=glow; apply();
-      hueIn.addEventListener('input',apply);
-      glowIn.addEventListener('input',apply);
-
-      // Theme preset buttons
-      const presets=document.querySelectorAll('.preset');
-      function setActive(h){
-        presets.forEach(p=>p.classList.toggle('active', parseInt(p.dataset.hue)===h));
-      }
-      setActive(parseInt(hueIn.value));
-      presets.forEach(b=>{
-        b.addEventListener('click',()=>{
-          hueIn.value=b.dataset.hue;
-          glowIn.value=100;
-          apply();
-          setActive(parseInt(b.dataset.hue));
-          localStorage.setItem('b1-hue',b.dataset.hue);
-          localStorage.setItem('b1-glow','100');
-        });
-      });
-      hueIn.addEventListener('input',()=>setActive(parseInt(hueIn.value)));
+      const themes=[
+        {h:190,bg:'#0b0d11',panel:'#121620',panel2:'#1a1f2d',input:'#1e2433'},
+        {h:35,bg:'#14100a',panel:'#1c1810',panel2:'#2a2418',input:'#2e2a1e'},
+        {h:340,bg:'#140a0e',panel:'#1c1018',panel2:'#2a1822',input:'#2e1e28'},
+        {h:120,bg:'#0a140d',panel:'#101c15',panel2:'#182a1f',input:'#1e2e24'},
+        {h:270,bg:'#0e0a14',panel:'#15101c',panel2:'#22182a',input:'#281e2e'}
+      ];
+      const idx=parseInt(localStorage.getItem('themeIdx')||'0')%themes.length;
+      const t=themes[idx];
+      root.style.setProperty('--accent-h',t.h);
+      root.style.setProperty('--accent','hsl('+t.h+' 100% 55%)');
+      root.style.setProperty('--glow','hsla('+t.h+',100%,55%,0.25)');
+      root.style.setProperty('--bg',t.bg);
+      root.style.setProperty('--panel',t.panel);
+      root.style.setProperty('--panel-2',t.panel2);
+      root.style.setProperty('--input-bg',t.input);
+      root.style.setProperty('--input-border',t.input);
 
       const tabs=document.querySelectorAll('.tab');
       const panels=document.querySelectorAll('.panel');

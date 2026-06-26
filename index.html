@@ -8,11 +8,14 @@
     :root{
       --bg:#0b0d11;
       --panel:#121620;
+      --panel-2:#1a1f2d;
       --text:#e8ecf2;
       --muted:#9aa3b2;
       --accent:#00d4ff;
       --accent-h:190;
       --glow:rgba(0,212,255,.25);
+      --input-bg:#1a1f2d;
+      --input-border:#2a3347;
       --bad:#ff5a6a;
       --good:#38f0b6;
       --warn:#ffd166;
@@ -37,19 +40,19 @@
     header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
     h1{font-size:1.75rem;margin:0;letter-spacing:-.3px}
     .level{font-size:.75rem;border:1px solid var(--accent);color:var(--accent);padding:4px 10px;border-radius:999px}
-    .theme{display:flex;align-items:center;gap:10px}
-    .theme-presets{display:flex;gap:4px}
-    .preset{
-      width:18px;height:18px;border-radius:50%;
-      background:hsl(var(--p) 100% 50%);
-      border:2px solid transparent;
-      cursor:pointer;
-      transition:transform .1s, border-color .1s;
+    .theme-cycle{
+      display:flex;align-items:center;gap:8px;
+      background:var(--panel-2);border:1px solid #202637;
+      border-radius:999px;padding:6px 14px 6px 8px;
+      cursor:pointer;transition:border-color .15s;
     }
-    .preset:hover{transform:scale(1.2)}
-    .preset.active{border-color:#fff;box-shadow:0 0 6px hsla(var(--p),100%,50%,.5)}
-    .theme label{font-size:.8rem;color:var(--muted)}
-    .theme input[type=range]{width:90px;accent-color:var(--accent)}
+    .theme-cycle:hover{border-color:var(--accent);box-shadow:0 0 12px var(--glow)}
+    .theme-dot{
+      width:14px;height:14px;border-radius:50%;
+      background:var(--accent);box-shadow:0 0 6px var(--glow);
+      flex-shrink:0;
+    }
+    .theme-label{font-size:.75rem;color:var(--muted)}
     .intro{color:var(--muted);margin-bottom:24px}
     .lessons{display:grid;gap:14px}
     .card{
@@ -92,19 +95,10 @@
     <header>
       <h1>B1 Grammar Lessons</h1>
       <span class="level">B1</span>
-      <div class="theme">
-        <div class="theme-presets">
-          <button class="preset" data-hue="190" data-label="Cyan" style="--p:190"></button>
-          <button class="preset" data-hue="35" data-label="Amber" style="--p:35"></button>
-          <button class="preset" data-hue="340" data-label="Rose" style="--p:340"></button>
-          <button class="preset" data-hue="120" data-label="Lime" style="--p:120"></button>
-          <button class="preset" data-hue="270" data-label="Violet" style="--p:270"></button>
-        </div>
-        <label>Hue</label>
-        <input id="hue" type="range" min="0" max="360" value="190" />
-        <label>Glow</label>
-        <input id="glow" type="range" min="0" max="100" value="25" />
-      </div>
+      <button class="theme-cycle" id="themeCycle">
+        <span class="theme-dot"></span>
+        <span class="theme-label">Theme</span>
+      </button>
     </header>
     <p class="intro">One grammar topic at a time — original explanations, three exercises, and instant feedback. Work through the lessons in any order.</p>
     <nav class="lessons" aria-label="Lessons">
@@ -164,40 +158,37 @@
   </footer>
   <script>
     (function(){
+      // Theme cycle button
+      const themes=[
+        {h:190,bg:'#0b0d11',panel:'#121620',panel2:'#1a1f2d',input:'#1e2433',label:'Cyan'},
+        {h:35,bg:'#14100a',panel:'#1c1810',panel2:'#2a2418',input:'#2e2a1e',label:'Amber'},
+        {h:340,bg:'#140a0e',panel:'#1c1018',panel2:'#2a1822',input:'#2e1e28',label:'Rose'},
+        {h:120,bg:'#0a140d',panel:'#101c15',panel2:'#182a1f',input:'#1e2e24',label:'Lime'},
+        {h:270,bg:'#0e0a14',panel:'#15101c',panel2:'#22182a',input:'#281e2e',label:'Violet'}
+      ];
+      let themeIdx=parseInt(localStorage.getItem('themeIdx')||'0')%themes.length;
       const root=document.documentElement;
-      const hue=localStorage.getItem('b1-hue')||'190';
-      const glow=localStorage.getItem('b1-glow')||'25';
-      const hueIn=document.getElementById('hue');
-      const glowIn=document.getElementById('glow');
-      function apply(){
-        const h=hueIn.value, g=glowIn.value/100;
-        root.style.setProperty('--accent-h',h);
-        root.style.setProperty('--accent','hsl('+h+' 100% 50%)');
-        root.style.setProperty('--glow','hsla('+h+',100%,50%,'+g+')');
-        localStorage.setItem('b1-hue',h);
-        localStorage.setItem('b1-glow',glowIn.value);
+      function applyTheme(){
+        const t=themes[themeIdx];
+        root.style.setProperty('--accent-h',t.h);
+        root.style.setProperty('--accent','hsl('+t.h+' 100% 55%)');
+        root.style.setProperty('--glow','hsla('+t.h+',100%,55%,0.25)');
+        root.style.setProperty('--bg',t.bg);
+        root.style.setProperty('--panel',t.panel);
+        root.style.setProperty('--panel-2',t.panel2);
+        root.style.setProperty('--input-bg',t.input);
+        root.style.setProperty('--input-border',t.input);
+        document.querySelector('.theme-dot').style.background='hsl('+t.h+' 100% 55%)';
+        document.querySelector('.theme-dot').style.boxShadow='0 0 6px hsla('+t.h+',100%,55%,.5)';
+        document.querySelector('.theme-label').textContent=t.label;
+        localStorage.setItem('themeIdx',themeIdx);
       }
-      hueIn.value=hue; glowIn.value=glow; apply();
-      hueIn.addEventListener('input',apply);
-      glowIn.addEventListener('input',apply);
 
-      // Theme preset buttons
-      const presets=document.querySelectorAll('.preset');
-      function setActive(h){
-        presets.forEach(p=>p.classList.toggle('active', parseInt(p.dataset.hue)===h));
-      }
-      setActive(parseInt(hueIn.value));
-      presets.forEach(b=>{
-        b.addEventListener('click',()=>{
-          hueIn.value=b.dataset.hue;
-          glowIn.value=100;
-          apply();
-          setActive(parseInt(b.dataset.hue));
-          localStorage.setItem('b1-hue',b.dataset.hue);
-          localStorage.setItem('b1-glow','100');
-        });
+      document.getElementById('themeCycle').addEventListener('click',()=>{
+        themeIdx=(themeIdx+1)%themes.length;
+        applyTheme();
       });
-      hueIn.addEventListener('input',()=>setActive(parseInt(hueIn.value)));
+      applyTheme();
 
       document.querySelectorAll('.card').forEach(card=>{
         const key=card.dataset.lesson;
